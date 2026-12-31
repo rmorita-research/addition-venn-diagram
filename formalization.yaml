@@ -18,7 +18,9 @@ project:
     than the golden ratio, and that a(n) >= c n sqrt(log n) for some c > 0 and all large n
     (in an explicit form). No single
     function w tending to infinity gives a lower bound n w(n) valid for all large n for
-    every increasing sequence with the same filling property. No formula for
+    every increasing sequence with the same filling property. The first two growth theorems extend theorems of
+    Erdos (1962) on sum-free sequences, with the same exponent, to all increasing sequences with
+    this filling property. No formula for
     the terms is claimed.
   authors:
     - "Ryosuke Morita"
@@ -44,6 +46,33 @@ sources:
       are from this entry. The terms 113, 123, 158, 212, 247, 255, 398, 478, 496 and the
       growth theorems are not.
     license: "CC BY-SA 4.0"
+    author_endorsement: not-contacted
+  - title: "On a question about sum-free sequences"
+    type: article
+    authors:
+      - "Jean-Marc Deshouillers"
+      - "Paul Erdős"
+      - "Giuseppe Melfi"
+    id: "https://doi.org/10.1016/S0012-365X(98)00322-7"
+    location: "Discrete Mathematics 200 (1999), 49-54, Theorems 1 and 2"
+    relationship: background
+    note: >-
+      Gives Erdos's 1962 theorems that sum-free sequences have density zero and satisfy
+      A(x) < x^c for arbitrarily large x when c > (sqrt(5)-1)/2. Sum-free sequences have the
+      filling property used here, so our superlinear and golden theorems extend these two.
+      A402167 is not sum-free. This link was found in review, after our proofs were written.
+    author_endorsement: not-contacted
+  - title: "On the maximal density of sum-free sets"
+    type: article
+    authors:
+      - "Tomasz Łuczak"
+      - "Tomasz Schoen"
+    id: "https://doi.org/10.4064/aa-95-3-225-229"
+    location: "Acta Arithmetica 95 (2000), 225-229"
+    relationship: background
+    note: >-
+      Stronger bound, with exponent 2 up to logarithms, for sum-free sequences, and
+      sum-free sequences of polynomial growth.
     author_endorsement: not-contacted
 
 related_formalizations: []
@@ -84,6 +113,13 @@ automation:
         Separate AI review of the statements, the build, the text and the related work,
         including independent computation of small cases. It found no mathematical error;
         its corrections to the text were applied.
+    - method: agent
+      models: ["Claude Fable 5.2"]
+      framework: "Claude Code (cloud session)"
+      tool_setup: >-
+        Final AI review of the statements, the proofs, the text and the related work. It found
+        no mathematical error, and found the link to Erdos's theorems on sum-free
+        sequences; its corrections to the text were applied.
   spend_usd: "subscription-based"
   notes: >-
     No human has checked the definitions, the proofs or the code. Correctness rests on
@@ -96,7 +132,7 @@ fidelity:
     greater than all earlier terms.
 
 review:
-  status: "self-assessed by the AI agent that wrote it and by a second AI agent of the same model (no human review)"
+  status: "self-assessed by the AI agent that wrote it and by two further AI reviews (no human review)"
   reviewers: []
   notes: >-
     The terms agree with the 14 terms in the OEIS entry. A second program checked the
@@ -129,7 +165,7 @@ alignment:
       lean: "A402167.all_n_of_poly"
       module: "Challenge"
       status: proved
-    - source: "this project: no such bound for general complete sequences"
+    - source: "this project: for every w tending to infinity, some increasing sequence with the filling property has a(n) <= n w(n) infinitely often"
       lean: "A402167.no_general_bound"
       module: "Challenge"
       status: proved

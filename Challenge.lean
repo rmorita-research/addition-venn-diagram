@@ -26,8 +26,8 @@ the `2 ^ n` regions of a Venn diagram. OEIS A402167 (Gordon Hamilton) is the gre
 * `greedy_golden`: if `β < φ = 1.618…`, then `a(n) > n ^ β` for infinitely many `n`;
 * `greedy_all_n`: an explicit bound of order `n √(log n)` for every large `n`;
 * `all_n_of_poly`: a polynomial upper bound would give a stronger lower bound for every large `n`;
-* `no_general_bound`: for increasing sequences with complete prefixes in general, `a(n) ≤ n w(n)`
-  can hold infinitely often, however slowly `w` tends to infinity.
+* `no_general_bound`: for every `w → ∞` there is an increasing sequence with complete prefixes and
+  `a(n) ≤ n w(n)` for infinitely many `n`.
 
 Sequences are indexed from 0 here and from 1 in the OEIS.
 -/
@@ -82,8 +82,8 @@ theorem all_n_of_poly {a : ℕ → ℕ} (hmono : StrictMono a)
     ∀ᶠ n : ℕ in Filter.atTop, (n : ℝ) ^ β₀ < a n := by
   sorry
 
-/-- For increasing sequences with complete prefixes in general, no fixed lower bound `n * w n` with
-`w → ∞` holds for every large `n`. -/
+/-- For every `w → ∞` there is an increasing sequence with complete prefixes and `a n ≤ n * w n` for
+infinitely many `n`. -/
 theorem no_general_bound (w : ℕ → ℕ) (hw : Filter.Tendsto w Filter.atTop Filter.atTop) :
     ∃ a : ℕ → ℕ, StrictMono a ∧ (∀ n, Complete ((Finset.range (n + 1)).image a)) ∧
       ∃ᶠ n in Filter.atTop, a n ≤ n * w n := by

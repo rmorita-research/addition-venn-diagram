@@ -5,7 +5,8 @@ public import A402167.Growth
 @[expose] public section
 
 /-!
-# Lower bounds for every large `n`, and a limit on what holds for general complete sequences
+# Lower bounds for every large `n`, and sequences with complete prefixes that
+grow slowly infinitely often
 -/
 
 open Finset
@@ -211,7 +212,7 @@ theorem complete_pos {A : Finset ℕ} (h : Complete A) : ∀ a ∈ A, 0 < a := b
   omega
 
 /-- **Lower bound for every large `n`.** If moreover `a n ≤ 2^n`, then `a n ≥ r n / 6` as soon as
-`n ≥ 2^(8 r^2)`; that is, `a n ≥ c n √(log n)` for all `n`. -/
+`n ≥ 2^(8 r^2)`; that is, `a n ≥ c n √(log n)` for all large `n`. -/
 theorem all_n {a : ℕ → ℕ} (hmono : StrictMono a)
     (hcomp : ∀ n, Complete ((range (n + 1)).image a)) (hup : ∀ n, a n ≤ 2 ^ n)
     (r : ℕ) (hr : 1 ≤ r) (n : ℕ) (hn : 2 ^ (8 * r ^ 2) ≤ n) : r * n ≤ 6 * a n := by
@@ -455,8 +456,8 @@ theorem extend_dense {D : Finset ℕ} (hD : Complete D) : ∃ L, 0 < L ∧ (∀ 
       exact ⟨T, h1.trans (Multiset.le_add_right _ _), h2⟩
     · refine ⟨{a}, Multiset.singleton_le.2 (Multiset.mem_add.2 (Or.inr (mem_inter.2 ⟨haS, h⟩))), by simp, by simp⟩
 
-/-- **No bound `a n ≥ n · w n` can hold for all large `n` for general complete sequences**,
-however slowly `w` tends to infinity: greediness is needed. -/
+/-- For every `w → ∞` there is an increasing sequence with complete prefixes and `a n ≤ n * w n` for
+infinitely many `n`. -/
 theorem no_general_bound (w : ℕ → ℕ) (hw : Filter.Tendsto w Filter.atTop Filter.atTop) :
     ∃ a : ℕ → ℕ, StrictMono a ∧ (∀ n, Complete ((range (n + 1)).image a)) ∧
       ∃ᶠ n in Filter.atTop, a n ≤ n * w n := by

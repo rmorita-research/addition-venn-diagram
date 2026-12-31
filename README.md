@@ -31,10 +31,12 @@ For example `a(4)` is not 4: no multiset has sub-sums 1 and 3 but neither 2 nor 
 
 Call a finite set *complete* if all regions of its diagram can be filled. The theorems on growth need
 little of the greedy rule: `greedy_superlinear` and `greedy_golden` hold for every increasing sequence whose
-finite prefixes are all complete (`superlinear`, `golden`), and `all_n_of_poly` is stated for such sequences.
+finite prefixes are all complete (`superlinear`, `golden`). In that form they extend two theorems
+of Erdős (1962) on sum-free sequences, with the same exponent; see [Related work](#related-work). Also, `all_n_of_poly` is stated for such sequences.
 By `no_general_bound`, a power bound `n^β` with `β > 1` for every large `n` fails for such sequences in
 general, so proving one for A402167 needs more of the greedy rule.
-`greedy_all_n` uses completeness and the bound `a(n) ≤ 2^(n-1)`, which comes from the greedy rule.
+`greedy_all_n` uses completeness and the bound `a(n) ≤ 2^(n-1)`, which comes from the greedy rule. Its
+constants are weak: it says nothing beyond `a(n) ≥ n` until `r = 7`, that is `n > 2^392`.
 
 The table uses the OEIS index, `a(1) = 1`. In Lean, sequences are indexed from 0.
 
@@ -91,7 +93,10 @@ The Lean toolchain is `leanprover/lean4:v4.37.1` with Mathlib `v4.37.1`.
 
 * `search/a402167.cpp`: the search. Build with `g++ -O3 -march=native -pthread`; the arguments are
   the number of terms, the number of threads and the witness output file.
-* `search/check.py`: a second check of the search output, written separately in Python.
+  It also writes a log, `log2.txt`.
+* `search/check.py`: a second check of the search output, written separately in Python. Its arguments are a
+  folder and the comma-separated terms. The folder must hold the witness file as `wit.txt` and the
+  `reject` lines of the log for numbers below the last term as `log.txt`.
 * `search/rejections.txt`: for each rejected number, a region that cannot be filled. The last seven
   lines (497 to 503) concern the 24th term and are not part of the Lean proof.
 * `generate/generate.py`: turns the search output into the Lean data files.
@@ -100,12 +105,29 @@ None of this has to be trusted, since Lean checks the generated data. The witnes
 
 ## Related work
 
-We found no earlier computation of the new terms and no earlier proof of the growth theorems (search
-on 31 December 2026: OEIS, SeqFan, Palomar, Hexagon, arXiv, zbMATH, Crossref, GitHub and
-the web). That search cannot rule one out. A program for the sequence by Sean A. Irvine exists in the joeis project; we found no
-values published from it. The following works, which we know only from abstracts and summaries, study
-related questions.
+We found no earlier computation of the new terms, and no earlier proof of the growth theorems for A402167
+or for sequences with complete prefixes. Close results for sum-free sequences are older; see the first item below. (Search
+on 31 December 2026: OEIS, SeqFan, Palomar, Hexagon, arXiv, zbMATH, Crossref, GitHub,
+the literature on sum-free sequences and the web.) That search cannot rule one out. A program for the sequence by Sean A. Irvine exists in the joeis project; we found no
+values published from it. We have not read the works below
+in full.
 
+* **Sum-free sequences in the sense of Erdős** (no term is a sum of distinct smaller terms). Every such
+  sequence has complete prefixes: the region `S` is filled by `S` itself. For these sequences P. Erdős proved
+  in 1962 that the density is zero and that `A(x) < x^γ` for arbitrarily large `x` whenever `γ > (√5 − 1)/2`,
+  where `A(x)` counts the terms up to `x` (Mat. Lapok 13 (1962), 28–38, in Hungarian; see J.-M. Deshouillers,
+  P. Erdős and G. Melfi, *On a question about sum-free sequences*
+  ([1999](https://doi.org/10.1016/S0012-365X(98)00322-7)), Theorems 1 and 2). In terms of the `n`-th term these
+  say that `a(n)/n → ∞` and that `a(n) > n^β` infinitely often for `β < φ`. So `superlinear` and `golden` extend
+  these two theorems, with the same exponent, from sum-free sequences to all increasing sequences with
+  complete prefixes, and the sparseness lemma is an argument of the same kind as Erdős's disjoint
+  translates. A402167 is not sum-free (`3 = 1 + 2`), so the earlier theorems do not apply to it.
+  For sum-free sequences more is known: T. Łuczak and T. Schoen, *On the maximal density of sum-free sets*
+  ([2000](https://doi.org/10.4064/aa-95-3-225-229)), proved `A(n) ≤ 403 √(n log n)` for infinitely many `n`,
+  and constructed sum-free sequences with `A(n) ≥ n^(1/2) (log n)^(−1/2−ε)` for every large `n`. We do not know
+  whether the exponent 2 extends to sequences with complete prefixes or to A402167. The construction
+  shows that sequences with complete prefixes and polynomial growth exist, so the hypothesis of
+  `all_n_of_poly` can hold.
 * Sets of integers represented by the subset sums of a partition: P. Erdős, J.-L. Nicolas and A. Sárközy, *On the
   number of partitions of n without a given subsum* I ([1989](https://doi.org/10.1016/0012-365X(89)90086-1))
   and II ([1990](https://doi.org/10.1007/978-1-4612-3464-7_14)); M. Deléglise, P. Erdős and J.-L. Nicolas, *Sur les
@@ -126,7 +148,8 @@ at the request of Ryosuke Morita, who asked for the sequence to be extended, for
 to be formalized and for general rules to be sought. No human has checked the definitions, the proofs or the code.
 Correctness rests on the Lean kernel; see `formalization.yaml` for the structured disclosure.
 
-A second AI agent (also Claude Opus 5.6) reviewed the statements, the text and the related work.
+A second AI agent (also Claude Opus 5.6) reviewed the statements, the text and the related work,
+and a third (Claude Fable 5.2) then did a final review of the same kind, which found the link to Erdős's theorems.
 Gordon Hamilton has not been contacted.
 
 Submission to Palomar goes through <https://submit.palomar-registry.org/>.

@@ -7,7 +7,8 @@ public import A402167.Defs
 /-!
 # Growth of complete sequences: superlinear, and above `n ^ β` infinitely often for `β < φ`
 
-The results hold for every increasing sequence all of whose finite prefixes are complete.
+The results hold for every increasing sequence all of whose finite prefixes are complete. For sum-free
+sequences, a special case, both are theorems of Erdős (1962); see the README.
 -/
 
 open Finset
