@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml v0.4.
+version: "v0.4"
+
+project:
+  name: "The first 23 terms of the greedy addition Venn diagram sequence (OEIS A402167)"
+  description: >-
+    For positive integers a_1 < ... < a_n, a multiset of positive integers is placed in one
+    of 2^n regions according to which a_k are sums of one or more of its elements. OEIS
+    A402167 is the greedy sequence in which a(n) is the least integer greater than a(n-1)
+    such that all 2^n regions can be filled. We prove that exactly one sequence satisfies
+    this definition and that its first 23 terms are 1, 2, 3, 6, 7, 11, 16, 20, 25, 33, 42,
+    52, 78, 86, 113, 123, 158, 212, 247, 255, 398, 478, 496. The OEIS entry listed the first
+    14 terms on 31 December 2026; the other nine were computed in this project. The proof
+    checks, in Lean's kernel, a multiset for each of 2^22 regions and a refutation tree for
+    each of the 473 rejected numbers. No formula or growth rate is claimed.
+  authors:
+    - "Ryosuke Morita"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ryosuke Morita"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["11B75", "11Y55"]
+
+sources:
+  - title: "A402167: Greedy minimal addition Venn diagram"
+    type: other
+    contributors:
+      - name: "Gordon Hamilton"
+        role: "author of the OEIS entry"
+    id: "https://oeis.org/A402167"
+    location: "Name, comment and data of the entry (revision 14, 8 December 2026)"
+    relationship: formalizes
+    note: >-
+      The definition, the 14 terms up to 86 and the acceptance criterion in the comment
+      are from this entry. The terms 113, 123, 158, 212, 247, 255, 398, 478, 496 are not.
+    license: "CC BY-SA 4.0"
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Formalized: the definition of the sequence, its existence and uniqueness, and its
+    first 23 terms. Not covered: the 24th term and any general statement about the
+    sequence. The search rejected 497 to 503 for the 24th term, outside Lean, and did not
+    decide 504.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.6"]
+      framework: "Claude Code (cloud session)"
+      tool_setup: >-
+        The AI agent chose the algorithms, wrote the C++ search and the Python check,
+        generated the certificates, and wrote the Lean definitions, checkers, proofs and
+        this metadata.
+        The human author asked for the sequence to be extended and for the
+        result to be formalized.
+      cost:
+        wall_time: "about two hours of agent sessions, half of it compute"
+        spend_usd: "subscription-based"
+        hardware: "cloud container with 4 cores and 16 GB of memory"
+      prompting_notes: >-
+        Short high-level requests in Japanese; no step-by-step mathematical guidance.
+  spend_usd: "subscription-based"
+  notes: >-
+    No human has checked the definitions, the proofs or the code. Correctness rests on
+    the Lean kernel.
+
+fidelity:
+  divergences: >-
+    None known. Sequences are indexed from 0 instead of 1. Positivity of the terms is an
+    explicit condition. "Least integer greater than a(n-1)" is stated as the least integer
+    greater than all earlier terms.
+
+review:
+  status: "self-assessed by the AI agent that wrote it (no human review)"
+  reviewers: []
+  notes: >-
+    The terms agree with the 14 terms in the OEIS entry. A second program checked the
+    search output before it was formalized.
+
+alignment:
+  namespace: "A402167"
+  statements:
+    - source: "A402167, name of the entry: the sequence is well defined"
+      lean: "A402167.existsUnique_greedy"
+      module: "Challenge"
+      status: proved
+    - source: "A402167, data: a(1) to a(14); a(15) to a(23) are new"
+      lean: "A402167.first_terms"
+      module: "Challenge"
+      status: proved
+
+acknowledgements: "Gordon Hamilton for the sequence; the contributors to the OEIS entry; the developers of Lean 4 and Mathlib."
