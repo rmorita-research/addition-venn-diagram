@@ -35,7 +35,9 @@ def cert(c,S):
 def size(t): return 1 if t[0]=='u' else 1+size(t[2])+size(t[3])
 def jobs():
     for l in open(sys.argv[2]):
-        m=re.match(r'reject n=\d+ c=(\d+) S=([\d,]*)',l); yield int(m[1]),[int(x) for x in m[2].split(',') if x]
+        m=re.match(r'reject n=\d+ c=(\d+) S=([\d,]*)',l)
+        c=int(m[1])
+        if c<A[-1]: yield c,[int(x) for x in m[2].split(',') if x]
 
 D = str(ROOT) + '/'
 def num(x): return hex(x)

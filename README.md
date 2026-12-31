@@ -25,7 +25,7 @@ For example `a(4)` is not 4: no multiset has sub-sums 1 and 3 but neither 2 nor 
 | `A402167.first_terms` | its first 23 terms are the numbers above |
 | `A402167.greedy_superlinear` | `a(n) / n → ∞` |
 | `A402167.greedy_golden` | if `β < φ = (1 + √5)/2 = 1.618…`, then `a(n) > n^β` for infinitely many `n` |
-| `A402167.greedy_all_n` | if `r ≥ 1` and `n ≥ 2^(8r²)`, then `r n ≤ 6 a(n)`; so `a(n) ≥ c n √(log n)` for some `c > 0` and every large `n` |
+| `A402167.greedy_all_n` | if `r ≥ 1` and `n - 1 ≥ 2^(8r²)`, then `r (n - 1) ≤ 6 a(n)`; so `a(n) ≥ c n √(log n)` for some `c > 0` and every large `n` |
 | `A402167.all_n_of_poly` | if `a(n) ≤ n^C` for every large `n`, with `C ≥ 1`, then `a(n) > n^β` for every large `n` and every `β < 1 + 1/C` |
 | `A402167.no_general_bound` | for each `w(n) → ∞`, some increasing sequence with complete prefixes has `a(n) ≤ n w(n)` infinitely often |
 
@@ -34,9 +34,11 @@ little of the greedy rule: `greedy_superlinear` and `greedy_golden` hold for eve
 finite prefixes are all complete (`superlinear`, `golden`), and `all_n_of_poly` is stated for such sequences.
 By `no_general_bound`, a power bound `n^β` with `β > 1` for every large `n` fails for such sequences in
 general, so proving one for A402167 needs more of the greedy rule.
-In Lean, sequences are indexed from 0.
+`greedy_all_n` uses completeness and the bound `a(n) ≤ 2^(n-1)`, which comes from the greedy rule.
 
-**Not known:** a formula for the terms, a polynomial upper bound, and whether `a(n) > n^β` for every
+The table uses the OEIS index, `a(1) = 1`. In Lean, sequences are indexed from 0.
+
+**Not known to us:** a formula for the terms, a polynomial upper bound, and whether `a(n) > n^β` for every
 large `n` with some `β > 1`. The best upper bound here is `a(n) ≤ 2^(n-1)`. The 24th term is not determined: our search rejected 497 to 503, which is not part of the
 Lean proof, and did not decide 504.
 
@@ -62,8 +64,9 @@ axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
 ([`Growth.lean`](A402167/Growth.lean), [`GrowthAll.lean`](A402167/GrowthAll.lean))
 
-1. **Many parts are needed.** Counting multisets shows that some region of the diagram of the small
-   terms can only be filled with more than `r` parts.
+1. **Many parts are needed.** Some region of the diagram of the small terms can only be filled with
+   more than `r` parts. For the first two theorems this follows by counting multisets; for
+   `greedy_all_n` it follows from a count based on linear independence (`needs_many_rank`).
 2. **Sparseness lemma.** Let `Q` be the set of sub-sums of small parts `p₁, …, p_q`, and let `Y ⊆ [1, m]`. If each
    `y ∈ Y` lies in a translate of `Q` that contains no other point of `Y`, then
    `|Y| (q + 2) ≤ 2 (m + Σ pᵢ)`.
@@ -89,10 +92,32 @@ The Lean toolchain is `leanprover/lean4:v4.37.1` with Mathlib `v4.37.1`.
 * `search/a402167.cpp`: the search. Build with `g++ -O3 -march=native -pthread`; the arguments are
   the number of terms, the number of threads and the witness output file.
 * `search/check.py`: a second check of the search output, written separately in Python.
-* `search/rejections.txt`: for each rejected number, a region that cannot be filled.
+* `search/rejections.txt`: for each rejected number, a region that cannot be filled. The last seven
+  lines (497 to 503) concern the 24th term and are not part of the Lean proof.
 * `generate/generate.py`: turns the search output into the Lean data files.
 
 None of this has to be trusted, since Lean checks the generated data. The witness file itself is not included.
+
+## Related work
+
+We found no earlier computation of the new terms and no earlier proof of the growth theorems (search
+on 31 December 2026: OEIS, SeqFan, Palomar, Hexagon, arXiv, zbMATH, Crossref, GitHub and
+the web). That search cannot rule one out. A program for the sequence by Sean A. Irvine exists in the joeis project; we found no
+values published from it. The following works, which we know only from abstracts and summaries, study
+related questions.
+
+* Sets of integers represented by the subset sums of a partition: P. Erdős, J.-L. Nicolas and A. Sárközy, *On the
+  number of partitions of n without a given subsum* I ([1989](https://doi.org/10.1016/0012-365X(89)90086-1))
+  and II ([1990](https://doi.org/10.1007/978-1-4612-3464-7_14)); M. Deléglise, P. Erdős and J.-L. Nicolas, *Sur les
+  ensembles représentés par les partitions d'un entier n* ([1999](https://doi.org/10.1016/S0012-365X(98)00330-6));
+  J.-C. Aval, *On sets represented by partitions* ([1999](https://doi.org/10.1006/eujc.1999.0300)).
+* How many parts are needed to represent given numbers as subset sums, which is close to step 1 of the growth
+  proofs: D. Moulton, *Representing powers of numbers as subset sums of small sets*
+  ([2001](https://doi.org/10.1006/jnth.2000.2646)); M. Develin, *On optimal subset representations of
+  integer sets* ([2001](https://doi.org/10.1006/jnth.2000.2647)); M. Collins, D. Kempe, J. Saia and M. Young,
+  *Nonnegative integral subset representations of integer sets*
+  ([2007](https://doi.org/10.1016/j.ipl.2006.08.007));
+  D. Grozev, *Ordered linear dependence and subset-sum rank* ([arXiv:2612.10695](https://arxiv.org/abs/2612.10695), 2026).
 
 ## Authorship and AI use
 
@@ -101,8 +126,8 @@ at the request of Ryosuke Morita, who asked for the sequence to be extended, for
 to be formalized and for general rules to be sought. No human has checked the definitions, the proofs or the code.
 Correctness rests on the Lean kernel; see `formalization.yaml` for the structured disclosure.
 
-We found no earlier computation of these terms and no earlier proof of the growth theorems (search on 31 December 2026: OEIS, SeqFan, Palomar,
-Hexagon, GitHub and the web). That search cannot rule one out. Gordon Hamilton has not been contacted.
+A second AI agent (also Claude Opus 5.6) reviewed the statements, the text and the related work.
+Gordon Hamilton has not been contacted.
 
 Submission to Palomar goes through <https://submit.palomar-registry.org/>.
 

@@ -16,8 +16,9 @@ project:
     each of the 473 rejected numbers. We also prove
     that a(n)/n tends to infinity, that a(n) > n^b for infinitely many n whenever b is less
     than the golden ratio, and that a(n) >= c n sqrt(log n) for some c > 0 and all large n
-    (in an explicit form). For increasing sequences with the same filling property in
-    general, no lower bound n w(n) with w tending to infinity holds for all large n. No formula for
+    (in an explicit form). No single
+    function w tending to infinity gives a lower bound n w(n) valid for all large n for
+    every increasing sequence with the same filling property. No formula for
     the terms is claimed.
   authors:
     - "Ryosuke Morita"
@@ -76,6 +77,13 @@ automation:
         hardware: "cloud container with 4 cores and 16 GB of memory"
       prompting_notes: >-
         Short high-level requests in Japanese; no step-by-step mathematical guidance.
+    - method: agent
+      models: ["Claude Opus 5.6"]
+      framework: "Claude Code (cloud session)"
+      tool_setup: >-
+        Separate AI review of the statements, the build, the text and the related work,
+        including independent computation of small cases. It found no mathematical error;
+        its corrections to the text were applied.
   spend_usd: "subscription-based"
   notes: >-
     No human has checked the definitions, the proofs or the code. Correctness rests on
@@ -88,7 +96,7 @@ fidelity:
     greater than all earlier terms.
 
 review:
-  status: "self-assessed by the AI agent that wrote it (no human review)"
+  status: "self-assessed by the AI agent that wrote it and by a second AI agent of the same model (no human review)"
   reviewers: []
   notes: >-
     The terms agree with the 14 terms in the OEIS entry. A second program checked the
