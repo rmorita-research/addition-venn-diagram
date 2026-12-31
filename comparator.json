@@ -3,7 +3,12 @@
   "solution_module": "Solution",
   "theorem_names": [
     "A402167.existsUnique_greedy",
-    "A402167.first_terms"
+    "A402167.first_terms",
+    "A402167.greedy_superlinear",
+    "A402167.greedy_golden",
+    "A402167.greedy_all_n",
+    "A402167.all_n_of_poly",
+    "A402167.no_general_bound"
   ],
   "definition_names": [],
   "permitted_axioms": [

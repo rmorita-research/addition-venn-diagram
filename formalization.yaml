@@ -3,7 +3,7 @@
 version: "v0.4"
 
 project:
-  name: "The first 23 terms of the greedy addition Venn diagram sequence (OEIS A402167)"
+  name: "The greedy addition Venn diagram sequence (OEIS A402167): first 23 terms and lower bounds on growth"
   description: >-
     For positive integers a_1 < ... < a_n, a multiset of positive integers is placed in one
     of 2^n regions according to which a_k are sums of one or more of its elements. OEIS
@@ -13,7 +13,12 @@ project:
     52, 78, 86, 113, 123, 158, 212, 247, 255, 398, 478, 496. The OEIS entry listed the first
     14 terms on 31 December 2026; the other nine were computed in this project. The proof
     checks, in Lean's kernel, a multiset for each of 2^22 regions and a refutation tree for
-    each of the 473 rejected numbers. No formula or growth rate is claimed.
+    each of the 473 rejected numbers. We also prove
+    that a(n)/n tends to infinity, that a(n) > n^b for infinitely many n whenever b is less
+    than the golden ratio, and that a(n) >= c n sqrt(log n) for some c > 0 and all large n
+    (in an explicit form). For increasing sequences with the same filling property in
+    general, no lower bound n w(n) with w tending to infinity holds for all large n. No formula for
+    the terms is claimed.
   authors:
     - "Ryosuke Morita"
   license: "Apache-2.0"
@@ -35,7 +40,8 @@ sources:
     relationship: formalizes
     note: >-
       The definition, the 14 terms up to 86 and the acceptance criterion in the comment
-      are from this entry. The terms 113, 123, 158, 212, 247, 255, 398, 478, 496 are not.
+      are from this entry. The terms 113, 123, 158, 212, 247, 255, 398, 478, 496 and the
+      growth theorems are not.
     license: "CC BY-SA 4.0"
     author_endorsement: not-contacted
 
@@ -44,8 +50,10 @@ related_formalizations: []
 status:
   scope: >-
     Formalized: the definition of the sequence, its existence and uniqueness, and its
-    first 23 terms. Not covered: the 24th term and any general statement about the
-    sequence. The search rejected 497 to 503 for the 24th term, outside Lean, and did not
+    first 23 terms; superlinear growth; the bound n^b infinitely often for b below the
+    golden ratio; an explicit bound for all large n; a conditional stronger bound; and a
+    limit on such bounds for general sequences. Not covered: the 24th term, a formula, and
+    any upper bound better than 2^(n-1). The search rejected 497 to 503 for the 24th term, outside Lean, and did not
     decide 504.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -60,10 +68,10 @@ automation:
         The AI agent chose the algorithms, wrote the C++ search and the Python check,
         generated the certificates, and wrote the Lean definitions, checkers, proofs and
         this metadata.
-        The human author asked for the sequence to be extended and for the
-        result to be formalized.
+        The human author asked for the sequence to be extended, for the
+        result to be formalized and for general rules to be sought.
       cost:
-        wall_time: "about two hours of agent sessions, half of it compute"
+        wall_time: "about three hours of agent sessions, about half of it compute"
         spend_usd: "subscription-based"
         hardware: "cloud container with 4 cores and 16 GB of memory"
       prompting_notes: >-
@@ -95,6 +103,26 @@ alignment:
       status: proved
     - source: "A402167, data: a(1) to a(14); a(15) to a(23) are new"
       lean: "A402167.first_terms"
+      module: "Challenge"
+      status: proved
+    - source: "this project: a(n)/n tends to infinity"
+      lean: "A402167.greedy_superlinear"
+      module: "Challenge"
+      status: proved
+    - source: "this project: a(n) > n^b infinitely often for b below the golden ratio"
+      lean: "A402167.greedy_golden"
+      module: "Challenge"
+      status: proved
+    - source: "this project: explicit lower bound for every large n"
+      lean: "A402167.greedy_all_n"
+      module: "Challenge"
+      status: proved
+    - source: "this project: a polynomial upper bound implies a stronger lower bound"
+      lean: "A402167.all_n_of_poly"
+      module: "Challenge"
+      status: proved
+    - source: "this project: no such bound for general complete sequences"
+      lean: "A402167.no_general_bound"
       module: "Challenge"
       status: proved
 

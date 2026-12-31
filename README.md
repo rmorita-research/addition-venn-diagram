@@ -1,7 +1,7 @@
-# The greedy addition Venn diagram (OEIS A402167): 23 terms, proved in Lean
+# The greedy addition Venn diagram (OEIS A402167): 23 terms and growth, proved in Lean
 
 This Lean 4 / Mathlib project proves the first 23 terms of
-[OEIS A402167](https://oeis.org/A402167):
+[OEIS A402167](https://oeis.org/A402167), and lower bounds on how fast the sequence grows:
 
 > 1, 2, 3, 6, 7, 11, 16, 20, 25, 33, 42, 52, 78, 86, **113, 123, 158, 212, 247, 255, 398, 478, 496**
 
@@ -23,12 +23,24 @@ For example `a(4)` is not 4: no multiset has sub-sums 1 and 3 but neither 2 nor 
 | --- | --- |
 | `A402167.existsUnique_greedy` | exactly one sequence satisfies the greedy definition |
 | `A402167.first_terms` | its first 23 terms are the numbers above |
+| `A402167.greedy_superlinear` | `a(n) / n → ∞` |
+| `A402167.greedy_golden` | if `β < φ = (1 + √5)/2 = 1.618…`, then `a(n) > n^β` for infinitely many `n` |
+| `A402167.greedy_all_n` | if `r ≥ 1` and `n ≥ 2^(8r²)`, then `r n ≤ 6 a(n)`; so `a(n) ≥ c n √(log n)` for some `c > 0` and every large `n` |
+| `A402167.all_n_of_poly` | if `a(n) ≤ n^C` for every large `n`, with `C ≥ 1`, then `a(n) > n^β` for every large `n` and every `β < 1 + 1/C` |
+| `A402167.no_general_bound` | for each `w(n) → ∞`, some increasing sequence with complete prefixes has `a(n) ≤ n w(n)` infinitely often |
 
-This is a computation with a machine-checked proof. It gives no formula or growth rate for the
-sequence. The 24th term is not determined: our search rejected 497 to 503, which is not part of the
+Call a finite set *complete* if all regions of its diagram can be filled. The theorems on growth need
+little of the greedy rule: `greedy_superlinear` and `greedy_golden` hold for every increasing sequence whose
+finite prefixes are all complete (`superlinear`, `golden`), and `all_n_of_poly` is stated for such sequences.
+By `no_general_bound`, a power bound `n^β` with `β > 1` for every large `n` fails for such sequences in
+general, so proving one for A402167 needs more of the greedy rule.
+In Lean, sequences are indexed from 0.
+
+**Not known:** a formula for the terms, a polynomial upper bound, and whether `a(n) > n^β` for every
+large `n` with some `β > 1`. The best upper bound here is `a(n) ≤ 2^(n-1)`. The 24th term is not determined: our search rejected 497 to 503, which is not part of the
 Lean proof, and did not decide 504.
 
-## How the proof works
+## How the terms are proved
 
 1. **Criterion** ([`Defs.lean`](A402167/Defs.lean)). A candidate `c` above all earlier terms is
    accepted when every region of the *previous* diagram can be filled without making `c`; adding `c`
@@ -45,6 +57,21 @@ Lean proof, and did not decide 504.
 
 All computation is done by Lean's kernel (`decide +kernel`); `native_decide` is not used. The only
 axioms are `propext`, `Classical.choice` and `Quot.sound`.
+
+## How the growth theorems are proved
+
+([`Growth.lean`](A402167/Growth.lean), [`GrowthAll.lean`](A402167/GrowthAll.lean))
+
+1. **Many parts are needed.** Counting multisets shows that some region of the diagram of the small
+   terms can only be filled with more than `r` parts.
+2. **Sparseness lemma.** Let `Q` be the set of sub-sums of small parts `p₁, …, p_q`, and let `Y ⊆ [1, m]`. If each
+   `y ∈ Y` lies in a translate of `Q` that contains no other point of `Y`, then
+   `|Y| (q + 2) ≤ 2 (m + Σ pᵢ)`.
+3. **Counting.** Fix a region from step 1 and combine it with every set of large terms. Multisets that
+   use the same small parts shatter only sets `Y` as in step 2. The Sauer–Shelah lemma (in Mathlib)
+   then bounds the number of large terms up to `m`.
+4. The theorems follow by choosing the cut between small and large terms. For `no_general_bound`, a
+   complete set stays complete after adding `L(t+1), …, L(2t)` for a suitable `L` and every `t`.
 
 ## Building
 
@@ -70,11 +97,11 @@ None of this has to be trusted, since Lean checks the generated data. The witnes
 ## Authorship and AI use
 
 The search programs, the Lean proofs and this text were produced by an AI agent (Claude Opus 5.6, in Claude Code)
-at the request of Ryosuke Morita, who asked for the sequence to be extended and for the result
-to be formalized. No human has checked the definitions, the proofs or the code.
+at the request of Ryosuke Morita, who asked for the sequence to be extended, for the result
+to be formalized and for general rules to be sought. No human has checked the definitions, the proofs or the code.
 Correctness rests on the Lean kernel; see `formalization.yaml` for the structured disclosure.
 
-We found no earlier computation of these terms (search on 31 December 2026: OEIS, SeqFan, Palomar,
+We found no earlier computation of these terms and no earlier proof of the growth theorems (search on 31 December 2026: OEIS, SeqFan, Palomar,
 Hexagon, GitHub and the web). That search cannot rule one out. Gordon Hamilton has not been contacted.
 
 Submission to Palomar goes through <https://submit.palomar-registry.org/>.
