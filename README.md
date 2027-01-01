@@ -1,7 +1,7 @@
 # The greedy addition Venn diagram (OEIS A402167): 23 terms and growth, proved in Lean
 
 This Lean 4 / Mathlib project proves the first 23 terms of
-[OEIS A402167](https://oeis.org/A402167), and lower bounds on how fast the sequence grows:
+[OEIS A402167](https://oeis.org/A402167), and lower and upper bounds on how fast the sequence grows:
 
 > 1, 2, 3, 6, 7, 11, 16, 20, 25, 33, 42, 52, 78, 86, **113, 123, 158, 212, 247, 255, 398, 478, 496**
 
@@ -26,10 +26,14 @@ For example `a(4)` is not 4: no multiset has sub-sums 1 and 3 but neither 2 nor 
 | `A402167.greedy_superlinear` | `a(n) / n → ∞` |
 | `A402167.greedy_golden` | if `β < φ = (1 + √5)/2 = 1.618…`, then `a(n) > n^β` for infinitely many `n` |
 | `A402167.greedy_all_n` | if `r ≥ 1` and `n - 1 ≥ 2^(8r²)`, then `r (n - 1) ≤ 6 a(n)`; so `a(n) ≥ c n √(log n)` for some `c > 0` and every large `n` |
+| `A402167.greedy_lower` | if `r ≥ 1` and `n - 1 ≥ 4 (r+1)^(r+2)`, then `r (n - 1) ≤ 6 a(n)`; so `a(n) ≥ c n log n / log log n` for some `c > 0` and every large `n` |
+| `A402167.greedy_upper` | `a(n) + 1 ≤ 2 · 1.81^(n-1)` for every `n` |
+| `A402167.greedy_progression` | an arithmetic progression with difference `h ≥ 1` among the terms (not necessarily consecutive ones) has at most `3 (2h-1)^(2h-2)` terms |
+| `A402167.greedy_lower_of_ratio` | *conditional:* if `a(i+1) ≤ R a(i)` for all `i`, then `r (n - 1) ≤ 6 a(n)` whenever `r ≥ 1` and `n - 1 ≥ 7 (R+1) (r+1)³ (R+1)^r`; so `a(n) ≥ c n log n` for every large `n`, with `c > 0` depending on `R` |
 | `A402167.all_n_of_poly` | if `a(n) ≤ n^C` for every large `n`, with `C ≥ 1`, then `a(n) > n^β` for every large `n` and every `β < 1 + 1/C` |
 | `A402167.no_general_bound` | for each `w(n) → ∞`, some increasing sequence with complete prefixes has `a(n) ≤ n w(n)` infinitely often |
 
-Call a finite set *complete* if all regions of its diagram can be filled. The theorems on growth need
+Call a finite set *complete* if all regions of its diagram can be filled. The first theorems on growth need
 little of the greedy rule: `greedy_superlinear` and `greedy_golden` hold for every increasing sequence whose
 finite prefixes are all complete (`superlinear`, `golden`). In that form they extend two theorems
 of Erdős (1962) on sum-free sequences, with the same exponent; see [Related work](#related-work). Also, `all_n_of_poly` is stated for such sequences.
@@ -37,11 +41,24 @@ By `no_general_bound`, a power bound `n^β` with `β > 1` for every large `n` fa
 general, so proving one for A402167 needs more of the greedy rule.
 `greedy_all_n` uses completeness and the bound `a(n) ≤ 2^(n-1)`, which comes from the greedy rule. Its
 constants are weak: it says nothing beyond `a(n) ≥ n` until `r = 7`, that is `n > 2^392`.
+`greedy_lower` is stronger and implies it; `greedy_all_n` is kept because it was published first. The new bound
+becomes better than `a(n) ≥ n` at `r = 7`, that is for `n` above about `5.4 · 10^8`.
+`greedy_lower`, `greedy_upper` and `greedy_progression` use the greedy rule in an essential way. In
+`greedy_lower_of_ratio` the hypothesis on the ratio takes the place of the greedy step; apart from complete
+prefixes, its proof uses the greedy rule only through `a(1) = 1`.
 
 The table uses the OEIS index, `a(1) = 1`. In Lean, sequences are indexed from 0.
 
-**Not known to us:** a formula for the terms, a polynomial upper bound, and whether `a(n) > n^β` for every
-large `n` with some `β > 1`. The best upper bound here is `a(n) ≤ 2^(n-1)`. The 24th term is not determined: our search rejected 497 to 503, which is not part of the
+**Not known to us:**
+
+* whether the sequence grows exponentially. The bounds proved here, of order `n log n / log log n` from below and
+  `1.81^n` from above, leave this open; so a polynomial upper bound is not known either, nor whether
+  `a(n) > n^β` for every large `n` with some `β > 1`;
+* whether the ratio `a(n+1)/a(n)` is bounded, which is the hypothesis of `greedy_lower_of_ratio`. Among the 23 terms
+  its largest value is 2;
+* a formula for the terms.
+
+The 24th term is not determined: our search rejected 497 to 503, which is not part of the
 Lean proof, and did not decide 504.
 
 ## How the terms are proved
@@ -64,7 +81,8 @@ axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
 ## How the growth theorems are proved
 
-([`Growth.lean`](A402167/Growth.lean), [`GrowthAll.lean`](A402167/GrowthAll.lean))
+([`Growth.lean`](A402167/Growth.lean), [`GrowthAll.lean`](A402167/GrowthAll.lean),
+[`Progression.lean`](A402167/Progression.lean), [`Ratio.lean`](A402167/Ratio.lean), [`Upper.lean`](A402167/Upper.lean))
 
 1. **Many parts are needed.** Some region of the diagram of the small terms can only be filled with
    more than `r` parts. For the first two theorems this follows by counting multisets; for
@@ -77,6 +95,19 @@ axioms are `propext`, `Classical.choice` and `Quot.sound`.
    then bounds the number of large terms up to `m`.
 4. The theorems follow by choosing the cut between small and large terms. For `no_general_bound`, a
    complete set stays complete after adding `L(t+1), …, L(2t)` for a suitable `L` and every `t`.
+5. **Few parts force a small range** (`range_of_few`, due to ChatGPT). If every region of the diagram of the terms up
+   to `L` can be filled with at most `K` parts, then, by the greedy rule, each term up to `L` is followed by a
+   term at most `K` times as large, plus 1. Take a multiset that makes all terms up to `L`, and repeatedly pick a term just above the sum of the
+   parts chosen so far; each such term needs a further part. This would give `K + 1` parts unless `L < (K+1)^K`. Used in
+   step 1, it gives `greedy_lower`. If the ratio of consecutive terms is at most `R`, the bound
+   becomes `L < (R+1)^K`, which gives `greedy_lower_of_ratio`.
+6. **Progressions** (`greedy_progression`, due to ChatGPT). Suppose a multiset makes the middle term of a long
+   progression with difference `h`, but none of the nearest `L` terms of it on either side. Among any `h` parts of size at most `L` some have a sum divisible by `h`, and
+   adding or removing them would make another term. So there are at most `2h - 2` parts of size at most `L`, and `range_of_few`
+   applies.
+7. **Upper bound** (`greedy_upper`, case analysis due to ChatGPT). If every region can be filled with total at most
+   `U`, then `U + 1` cannot be made, so the next term is at most `U + 1`. The total is bounded by cases: which of the
+   three largest terms lie in the region, and how far apart the four largest are.
 
 ## Building
 
@@ -108,7 +139,8 @@ None of this has to be trusted, since Lean checks the generated data. The witnes
 We found no earlier computation of the new terms, and no earlier proof of the growth theorems for A402167
 or for sequences with complete prefixes. Close results for sum-free sequences are older; see the first item below. (Search
 on 31 December 2026: OEIS, SeqFan, Palomar, Hexagon, arXiv, zbMATH, Crossref, GitHub,
-the literature on sum-free sequences and the web.) That search cannot rule one out. A program for the sequence by Sean A. Irvine exists in the joeis project; we found no
+the literature on sum-free sequences and the web. For the four theorems added on 1 January 2027 we searched
+OEIS, GitHub, zbMATH, Crossref and the web again, and found no earlier proof.) That search cannot rule one out. A program for the sequence by Sean A. Irvine exists in the joeis project; we found no
 values published from it. We have not read the works below
 in full.
 
@@ -124,8 +156,8 @@ in full.
   translates. A402167 is not sum-free (`3 = 1 + 2`), so the earlier theorems do not apply to it.
   For sum-free sequences more is known: T. Łuczak and T. Schoen, *On the maximal density of sum-free sets*
   ([2000](https://doi.org/10.4064/aa-95-3-225-229)), proved `A(n) ≤ 403 √(n log n)` for infinitely many `n`,
-  and constructed sum-free sequences with `A(n) ≥ n^(1/2) (log n)^(−1/2−ε)` for every large `n`. We do not know
-  whether the exponent 2 extends to sequences with complete prefixes or to A402167. The construction
+  and constructed sum-free sequences with `A(n) ≥ n^(1/2) (log n)^(−1/2−ε)` for every large `n`. This repository does
+  not prove a bound with exponent 2 for sequences with complete prefixes or for A402167. The construction
   shows that sequences with complete prefixes and polynomial growth exist, so the hypothesis of
   `all_n_of_poly` can hold.
 * Sets of integers represented by the subset sums of a partition: P. Erdős, J.-L. Nicolas and A. Sárközy, *On the
@@ -145,12 +177,24 @@ in full.
 
 The search programs, the Lean proofs and this text were produced by an AI agent (Claude Opus 5.6, in Claude Code)
 at the request of Ryosuke Morita, who asked for the sequence to be extended, for the result
-to be formalized and for general rules to be sought. No human has checked the definitions, the proofs or the code.
+to be formalized and for general rules to be sought, and who passed questions written by Claude to ChatGPT (OpenAI, GPT-6.3 Astra)
+and brought back its answers; three of them are used here.
+
+**Contributions of ChatGPT** (answers received on 1 January 2027 (UTC), as hand proofs; Claude checked them and wrote the Lean proofs):
+
+* `greedy_upper`: the case analysis is ChatGPT's. It proved the bound with base 1.85. It had first stated
+  1.81 and then withdrew it; that the same cases do give 1.81 was checked by Claude.
+* `range_of_few`: statement and proof are ChatGPT's. Its use in `greedy_lower`, and the variant behind
+  `greedy_lower_of_ratio`, are Claude's.
+* `greedy_progression`: statement and proof are ChatGPT's.
+
+No human has checked the definitions, the proofs or the code.
 Correctness rests on the Lean kernel; see `formalization.yaml` for the structured disclosure.
 
 A second AI agent (also Claude Opus 5.6) reviewed the statements, the text and the related work,
 and a third (Claude Fable 5.2) then did a final review of the same kind, which found the link to Erdős's theorems.
-Gordon Hamilton has not been contacted.
+The four theorems added on 1 January 2027 (UTC) were then reviewed in the same way, first by Claude Opus 5.6 and then by
+Claude Fable 5.2. Neither found a mathematical error; their corrections to the text were applied.
 
 Submission to Palomar goes through <https://submit.palomar-registry.org/>.
 

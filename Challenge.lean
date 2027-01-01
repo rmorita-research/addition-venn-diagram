@@ -25,6 +25,10 @@ the `2 ^ n` regions of a Venn diagram. OEIS A402167 (Gordon Hamilton) is the gre
 * `greedy_superlinear`: `a(n) / n → ∞`;
 * `greedy_golden`: if `β < φ = 1.618…`, then `a(n) > n ^ β` for infinitely many `n`;
 * `greedy_all_n`: an explicit bound of order `n √(log n)` for every large `n`;
+* `greedy_lower`: a stronger one, of order `n log n / log log n`;
+* `greedy_upper`: `a(n) + 1 ≤ 2 * 1.81 ^ (n - 1)` in the OEIS index;
+* `greedy_progression`: a bound on the length of arithmetic progressions among the terms;
+* `greedy_lower_of_ratio`: a bound of order `n log n`, if consecutive terms grow by a bounded factor;
 * `all_n_of_poly`: a polynomial upper bound would give a stronger lower bound for every large `n`;
 * `no_general_bound`: for every `w → ∞` there is an increasing sequence with complete prefixes and
   `a(n) ≤ n w(n)` for infinitely many `n`.
@@ -72,6 +76,30 @@ theorem greedy_golden {a : ℕ → ℕ} (ha : IsGreedy a) (β : ℝ) (hβ : β <
 /-- A bound for every large `n`; taking `r` of order `√(log n)` gives `a n ≥ c n √(log n)`. -/
 theorem greedy_all_n {a : ℕ → ℕ} (ha : IsGreedy a) (r : ℕ) (hr : 1 ≤ r) (n : ℕ)
     (hn : 2 ^ (8 * r ^ 2) ≤ n) : r * n ≤ 6 * a n := by
+  sorry
+
+/-- A stronger bound for every large `n`; taking `r` of order `log n / log log n` gives
+`a n ≥ c n log n / log log n`. -/
+theorem greedy_lower {a : ℕ → ℕ} (ha : IsGreedy a) (r : ℕ) (hr : 1 ≤ r) (n : ℕ)
+    (hn : 4 * (r + 1) ^ (r + 2) ≤ n) : r * n ≤ 6 * a n := by
+  sorry
+
+/-- An upper bound with base below 2. -/
+theorem greedy_upper {a : ℕ → ℕ} (ha : IsGreedy a) (n : ℕ) :
+    (a n : ℝ) + 1 ≤ 2 * (181 / 100 : ℝ) ^ n := by
+  sorry
+
+/-- If `b, b + h, …, b + (t - 1) h` are all terms, with `h ≥ 1`, then `t ≤ 3 (2h-1) ^ (2h-2)`.
+The terms need not be consecutive in the sequence. -/
+theorem greedy_progression {a : ℕ → ℕ} (ha : IsGreedy a) (h b t : ℕ) (hh : 1 ≤ h)
+    (hAP : ∀ i < t, ∃ n, a n = b + i * h) : t ≤ 3 * (2 * h - 1) ^ (2 * h - 2) := by
+  sorry
+
+/-- If consecutive terms grow by a factor at most `R`, taking `r` of order `log n` gives
+`a n ≥ c n log n`, with `c > 0` depending on `R`. Whether such an `R` exists is not known. -/
+theorem greedy_lower_of_ratio {a : ℕ → ℕ} (ha : IsGreedy a) {R : ℕ} (hR : ∀ i, a (i + 1) ≤ R * a i)
+    (r : ℕ) (hr : 1 ≤ r) (n : ℕ)
+    (hn : 7 * (R + 1) * (r + 1) ^ 3 * (R + 1) ^ r ≤ n) : r * n ≤ 6 * a n := by
   sorry
 
 /-- If `a n ≤ n ^ C` for all large `n`, then `a n > n ^ β` for all large `n`, for every

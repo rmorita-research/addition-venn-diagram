@@ -7,6 +7,10 @@
     "A402167.greedy_superlinear",
     "A402167.greedy_golden",
     "A402167.greedy_all_n",
+    "A402167.greedy_lower",
+    "A402167.greedy_upper",
+    "A402167.greedy_progression",
+    "A402167.greedy_lower_of_ratio",
     "A402167.all_n_of_poly",
     "A402167.no_general_bound"
   ],
