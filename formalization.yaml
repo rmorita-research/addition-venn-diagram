@@ -22,7 +22,11 @@ project:
     the ratio of consecutive terms is bounded, then a(n) >= c n log n for all large n;
     whether it is bounded is not known, and neither is whether the growth is exponential.
     The case analysis for the upper bound, the theorem on progressions and a lemma used for
-    the improved lower bound are due to ChatGPT. No single
+    the improved lower bound are due to ChatGPT. We also prove, for every increasing sequence
+    with the filling property and hence for A402167, that a(n) > n^b for infinitely many n
+    whenever b < 2; the hand proof of this (a reduction to arithmetic progressions in subset
+    sums, and an elementary proof of the weak progression theorem needed) is also due to ChatGPT,
+    the latter building on a partial proof by Gemini. No single
     function w tending to infinity gives a lower bound n w(n) valid for all large n for
     every increasing sequence with the same filling property. The first two growth theorems extend theorems of
     Erdos (1962) on sum-free sequences, with the same exponent, to all increasing sequences with
@@ -77,7 +81,54 @@ sources:
     relationship: background
     note: >-
       Stronger bound, with exponent 2 up to logarithms, for sum-free sequences, and
-      sum-free sequences of polynomial growth.
+      sum-free sequences of polynomial growth. complete_exponent_two extends exponent 2,
+      in the weaker form n^b for every b < 2, to all sequences with the filling property. Their proof uses
+      Sarkozy's theorem; ours uses the weaker weakAP_all instead.
+    author_endorsement: not-contacted
+  - title: "Finite addition theorems, II"
+    type: article
+    authors:
+      - "András Sárközy"
+    id: "https://doi.org/10.1006/jnth.1994.1062"
+    location: "Journal of Number Theory 48 (1994), 197-218; part I: 32 (1989), 114-130"
+    relationship: background
+    note: >-
+      Homogeneous arithmetic progressions in subset sums of a set of about sqrt(N log N)
+      integers in [1, N]. The first hand proof of exponent 2 assumed this theorem; the
+      formalization proves and uses a much weaker form (weakAP_all) instead.
+    author_endorsement: not-contacted
+  - title: "On the representation of integers as sums of distinct terms from a fixed sequence"
+    type: article
+    authors:
+      - "Jon Folkman"
+    id: "https://doi.org/10.4153/CJM-1966-065-2"
+    location: "Canadian Journal of Mathematics 18 (1966), 643-655"
+    relationship: background
+    note: >-
+      Sequences with at least n^(1/2+e) terms up to n have an infinite arithmetic progression
+      among their subset sums; close to the step on signed sub-sums in the exponent-2 proof.
+    author_endorsement: not-contacted
+  - title: "New analytical results in subset-sum problem"
+    type: article
+    authors:
+      - "Gregory A. Freiman"
+    id: "https://doi.org/10.1016/0012-365X(93)90367-3"
+    location: "Discrete Mathematics 114 (1993), 205-217"
+    relationship: background
+    note: >-
+      Progressions in subset sums; with Sarkozy's papers, implies weakAP_all.
+    author_endorsement: not-contacted
+  - title: "Finite and infinite arithmetic progressions in sumsets"
+    type: article
+    authors:
+      - "Endre Szemerédi"
+      - "Van H. Vu"
+    id: "https://doi.org/10.4007/annals.2006.163.1"
+    location: "Annals of Mathematics 163 (2006), 1-35"
+    relationship: background
+    note: >-
+      Sharper theorems on progressions in subset sums. weakAP_all follows from the theorems of
+      Freiman and Sarkozy and is not new.
     author_endorsement: not-contacted
 
 related_formalizations: []
@@ -87,7 +138,8 @@ status:
     Formalized: the definition of the sequence, its existence and uniqueness, and its
     first 23 terms; superlinear growth; the bound n^b infinitely often for b below the
     golden ratio; explicit lower bounds for all large n, of orders n sqrt(log n) and
-    n log n / log log n; an upper bound with base 1.81; a bound on arithmetic progressions; two
+    n log n / log log n; the bound n^b infinitely often for every b < 2, for A402167 and for
+    every increasing sequence with complete prefixes; an upper bound with base 1.81; a bound on arithmetic progressions; two
     conditional stronger lower bounds, one assuming a polynomial upper bound and one
     assuming a bounded ratio of consecutive terms (neither assumption is proved); and a
     limit on such bounds for general sequences. Not covered: the 24th term, a formula, and
@@ -119,10 +171,34 @@ automation:
       framework: "ChatGPT (OpenAI)"
       tool_setup: >-
         Answered questions written by Claude and passed on by the human author. The hand
-        proofs in the three answers used here supplied the case analysis of greedy_upper (stated there with base 1.85), the
+        proofs in three of the answers used here supplied the case analysis of greedy_upper (stated there with base 1.85), the
         lemma range_of_few used in greedy_lower, and the theorem greedy_progression.
         Claude checked them and wrote the Lean proofs. The third answer left open whether
         the ratio of consecutive terms is bounded.
+    - method: agent
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code (cloud session)"
+      tool_setup: >-
+        Wrote the Lean proofs of complete_exponent_two and greedy_exponent_two (2 January
+        2027), following two hand proofs by ChatGPT: it reduced the first one to a weak
+        progression theorem, replaced a probabilistic step by counting, and formalized the
+        second one, which proves that weak theorem.
+    - method: other
+      models: ["GPT-6.3 Astra"]
+      framework: "ChatGPT (OpenAI)"
+      tool_setup: >-
+        Two further answers, to questions written by Claude and passed on by the human
+        author, supplied the hand proof that complete prefixes force a(n) >= c n^2/(log n)^3
+        infinitely often, assuming Sarkozy's theorem, and an elementary proof of the weak
+        progression theorem weakAP_all. Claude checked both by hand and wrote the Lean proofs.
+    - method: other
+      models: ["Neon"]
+      framework: "Gemini (Google)"
+      tool_setup: >-
+        Answered a question written by Claude and passed on by the human author with a proof
+        of the weak progression theorem for g > 2/3 only. Claude summarised it in the next
+        question to ChatGPT; ChatGPT's proof reuses its division by common factors, its
+        covering of residues and its pairing inside boxes.
     - method: agent
       models: ["Claude Opus 5.6"]
       framework: "Claude Code (cloud session)"
@@ -152,7 +228,7 @@ fidelity:
     greater than all earlier terms.
 
 review:
-  status: "self-assessed by the AI agent that wrote it and by further AI reviews, two for each of the two versions (no human review)"
+  status: "self-assessed by the AI agent that wrote it and by further AI reviews, two for each of the two versions (no human review); REVIEW-PENDING for the exponent-2 theorems added on 2 January 2027"
   reviewers: []
   notes: >-
     The terms agree with the 14 terms in the OEIS entry. A second program checked the
@@ -199,6 +275,14 @@ alignment:
       status: proved
     - source: "this project: a polynomial upper bound implies a stronger lower bound"
       lean: "A402167.all_n_of_poly"
+      module: "Challenge"
+      status: proved
+    - source: "this project, with hand proofs by ChatGPT: a(n) > n^b infinitely often for every b < 2, for every increasing sequence with the filling property"
+      lean: "A402167.complete_exponent_two"
+      module: "Challenge"
+      status: proved
+    - source: "this project, with hand proofs by ChatGPT: a(n) > n^b infinitely often for every b < 2"
+      lean: "A402167.greedy_exponent_two"
       module: "Challenge"
       status: proved
     - source: "this project: for every w tending to infinity, some increasing sequence with the filling property has a(n) <= n w(n) infinitely often"

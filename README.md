@@ -25,18 +25,26 @@ For example `a(4)` is not 4: no multiset has sub-sums 1 and 3 but neither 2 nor 
 | `A402167.first_terms` | its first 23 terms are the numbers above |
 | `A402167.greedy_superlinear` | `a(n) / n → ∞` |
 | `A402167.greedy_golden` | if `β < φ = (1 + √5)/2 = 1.618…`, then `a(n) > n^β` for infinitely many `n` |
+| `A402167.greedy_exponent_two` | if `β < 2`, then `a(n) > n^β` for infinitely many `n` |
 | `A402167.greedy_all_n` | if `r ≥ 1` and `n - 1 ≥ 2^(8r²)`, then `r (n - 1) ≤ 6 a(n)`; so `a(n) ≥ c n √(log n)` for some `c > 0` and every large `n` |
 | `A402167.greedy_lower` | if `r ≥ 1` and `n - 1 ≥ 4 (r+1)^(r+2)`, then `r (n - 1) ≤ 6 a(n)`; so `a(n) ≥ c n log n / log log n` for some `c > 0` and every large `n` |
 | `A402167.greedy_upper` | `a(n) + 1 ≤ 2 · 1.81^(n-1)` for every `n` |
 | `A402167.greedy_progression` | an arithmetic progression with difference `h ≥ 1` among the terms (not necessarily consecutive ones) has at most `3 (2h-1)^(2h-2)` terms |
 | `A402167.greedy_lower_of_ratio` | *conditional:* if `a(i+1) ≤ R a(i)` for all `i`, then `r (n - 1) ≤ 6 a(n)` whenever `r ≥ 1` and `n - 1 ≥ 7 (R+1) (r+1)³ (R+1)^r`; so `a(n) ≥ c n log n` for every large `n`, with `c > 0` depending on `R` |
 | `A402167.all_n_of_poly` | if `a(n) ≤ n^C` for every large `n`, with `C ≥ 1`, then `a(n) > n^β` for every large `n` and every `β < 1 + 1/C` |
+| `A402167.complete_exponent_two` | the same for every increasing sequence with complete prefixes (defined below) |
 | `A402167.no_general_bound` | for each `w(n) → ∞`, some increasing sequence with complete prefixes has `a(n) ≤ n w(n)` infinitely often |
 
 Call a finite set *complete* if all regions of its diagram can be filled. The first theorems on growth need
 little of the greedy rule: `greedy_superlinear` and `greedy_golden` hold for every increasing sequence whose
 finite prefixes are all complete (`superlinear`, `golden`). In that form they extend two theorems
-of Erdős (1962) on sum-free sequences, with the same exponent; see [Related work](#related-work). Also, `all_n_of_poly` is stated for such sequences.
+of Erdős (1962) on sum-free sequences, with the same exponent; see [Related work](#related-work).
+`complete_exponent_two` raises the exponent of `golden` from `φ` to 2, for the same class of sequences, and
+`greedy_exponent_two` is its case A402167; `greedy_golden` is kept because it was published first. For sum-free
+sequences a stronger bound was known (Łuczak and Schoen, see [Related work](#related-work)); their examples of
+sum-free sequences also show that the exponent 2 cannot be raised for the whole class. For A402167 itself we do not
+know whether it can. (Here *complete* refers to the Venn diagram; it is not the "complete sequences" of additive
+number theory, whose subset sums contain all large integers.) Also, `all_n_of_poly` is stated for such sequences.
 By `no_general_bound`, a power bound `n^β` with `β > 1` for every large `n` fails for such sequences in
 general, so proving one for A402167 needs more of the greedy rule.
 `greedy_all_n` uses completeness and the bound `a(n) ≤ 2^(n-1)`, which comes from the greedy rule. Its
@@ -52,7 +60,7 @@ The table uses the OEIS index, `a(1) = 1`. In Lean, sequences are indexed from 0
 **Not known to us:**
 
 * whether the sequence grows exponentially. The bounds proved here, of order `n log n / log log n` from below and
-  `1.81^n` from above, leave this open; so a polynomial upper bound is not known either, nor whether
+  `1.81^n` from above (and `n^β`, `β < 2`, infinitely often), leave this open; so a polynomial upper bound is not known either, nor whether
   `a(n) > n^β` for every large `n` with some `β > 1`;
 * whether the ratio `a(n+1)/a(n)` is bounded, which is the hypothesis of `greedy_lower_of_ratio`. Among the 23 terms
   its largest value is 2;
@@ -82,7 +90,8 @@ axioms are `propext`, `Classical.choice` and `Quot.sound`.
 ## How the growth theorems are proved
 
 ([`Growth.lean`](A402167/Growth.lean), [`GrowthAll.lean`](A402167/GrowthAll.lean),
-[`Progression.lean`](A402167/Progression.lean), [`Ratio.lean`](A402167/Ratio.lean), [`Upper.lean`](A402167/Upper.lean))
+[`Progression.lean`](A402167/Progression.lean), [`Ratio.lean`](A402167/Ratio.lean), [`Upper.lean`](A402167/Upper.lean),
+[`ExponentTwo.lean`](A402167/ExponentTwo.lean))
 
 1. **Many parts are needed.** Some region of the diagram of the small terms can only be filled with
    more than `r` parts. For the first two theorems this follows by counting multisets; for
@@ -105,7 +114,18 @@ axioms are `propext`, `Classical.choice` and `Quot.sound`.
    progression with difference `h`, but none of the nearest `L` terms of it on either side. Among any `h` parts of size at most `L` some have a sum divisible by `h`, and
    adding or removing them would make another term. So there are at most `2h - 2` parts of size at most `L`, and `range_of_few`
    applies.
-7. **Upper bound** (`greedy_upper`, case analysis due to ChatGPT). If every region can be filled with total at most
+7. **Exponent 2** (`complete_exponent_two`, in [`E2/`](A402167/E2) and [`W/`](A402167/W); the strategy and both
+   hand proofs are due to ChatGPT, see [Authorship](#authorship-and-ai-use)). If the terms grow like `n^c` with `c < 2` along a long range, then many terms lie in
+   short intervals, and an arithmetic-progression theorem for subset sums shows that suitable signed sub-sums
+   of the terms fill all large multiples of some `D`; this makes the set of fillable targets eventually periodic
+   and contradicts the growth. The progression theorem used is weak: if `E ⊆ [1, N]` has at least `N^g` elements,
+   `g > 1/2`, then the sub-sums of `E` contain `(k+j) d` for `j = 0, …, 4N`, with `d ≤ N^(1−g/2)` (`weakAP_all`).
+   Its proof is elementary (pairing close elements, doubling the length in boxes, a reserve that fills all residues,
+   and a short representation in a cyclic group); it replaces a theorem of Sárközy that the first hand proof used.
+   The files in `E2/` also contain a version with Sárközy's theorem as an explicit hypothesis (`Sarkozy`,
+   `exponent_two`); `complete_exponent_two` does not use it. The steps that join progressions from different
+   blocks are variants of Fact 5 and Lemma 6 of Łuczak and Schoen.
+8. **Upper bound** (`greedy_upper`, case analysis due to ChatGPT). If every region can be filled with total at most
    `U`, then `U + 1` cannot be made, so the next term is at most `U + 1`. The total is bounded by cases: which of the
    three largest terms lie in the region, and how far apart the four largest are.
 
@@ -140,7 +160,8 @@ We found no earlier computation of the new terms, and no earlier proof of the gr
 or for sequences with complete prefixes. Close results for sum-free sequences are older; see the first item below. (Search
 on 31 December 2026: OEIS, SeqFan, Palomar, Hexagon, arXiv, zbMATH, Crossref, GitHub,
 the literature on sum-free sequences and the web. For the four theorems added on 1 January 2027 we searched
-OEIS, GitHub, zbMATH, Crossref and the web again, and found no earlier proof.) That search cannot rule one out. A program for the sequence by Sean A. Irvine exists in the joeis project; we found no
+OEIS, GitHub, zbMATH, Crossref and the web again, and found no earlier proof; likewise on 2 January 2027 for
+exponent 2 for sequences with complete prefixes.) That search cannot rule one out. A program for the sequence by Sean A. Irvine exists in the joeis project; we found no
 values published from it. We have not read the works below
 in full.
 
@@ -156,10 +177,24 @@ in full.
   translates. A402167 is not sum-free (`3 = 1 + 2`), so the earlier theorems do not apply to it.
   For sum-free sequences more is known: T. Łuczak and T. Schoen, *On the maximal density of sum-free sets*
   ([2000](https://doi.org/10.4064/aa-95-3-225-229)), proved `A(n) ≤ 403 √(n log n)` for infinitely many `n`,
-  and constructed sum-free sequences with `A(n) ≥ n^(1/2) (log n)^(−1/2−ε)` for every large `n`. This repository does
-  not prove a bound with exponent 2 for sequences with complete prefixes or for A402167. The construction
+  and constructed sum-free sequences with `A(n) ≥ n^(1/2) (log n)^(−1/2−ε)` for every large `n`. In terms of the
+  `n`-th term their bound gives `a(n) ≥ c n² / log n` infinitely often, which is stronger than `complete_exponent_two`
+  for sum-free sequences; `complete_exponent_two` extends exponent 2, in the weaker form `n^β` for every `β < 2`,
+  to all sequences with complete prefixes, including A402167. Their Theorem 3 is this bound;
+  its proof uses Sárközy's theorem below, ours does not. J. Folkman, *On the representation of integers as sums of
+  distinct terms from a fixed sequence* ([1966](https://doi.org/10.4153/CJM-1966-065-2)), showed that a sequence
+  with at least `n^(1/2+ε)` terms up to `n` has an infinite arithmetic progression among its subset sums; this is close
+  to the step on signed sub-sums in the exponent-2 proof. The construction
   shows that sequences with complete prefixes and polynomial growth exist, so the hypothesis of
   `all_n_of_poly` can hold.
+* **Arithmetic progressions in subset sums.** G. A. Freiman, *New analytical results in subset-sum problem*
+  ([1993](https://doi.org/10.1016/0012-365X(93)90367-3)), and A. Sárközy, *Finite addition theorems* I
+  ([1989](https://doi.org/10.1016/0022-314X(89)90102-9)) and II ([1994](https://doi.org/10.1006/jnth.1994.1062)),
+  proved that a set of about `√(N log N)` integers in `[1, N]` has a long homogeneous progression among its subset sums;
+  E. Szemerédi and V. Vu, *Finite and infinite arithmetic progressions in sumsets*
+  ([2006](https://doi.org/10.4007/annals.2006.163.1)), proved sharper results. The progression theorem `weakAP_all`
+  proved here follows from the theorems of Freiman and Sárközy and is not new; what may be new is its short elementary
+  proof and the formalization. We found no earlier elementary proof of it.
 * Sets of integers represented by the subset sums of a partition: P. Erdős, J.-L. Nicolas and A. Sárközy, *On the
   number of partitions of n without a given subsum* I ([1989](https://doi.org/10.1016/0012-365X(89)90086-1))
   and II ([1990](https://doi.org/10.1007/978-1-4612-3464-7_14)); M. Deléglise, P. Erdős and J.-L. Nicolas, *Sur les
@@ -175,10 +210,12 @@ in full.
 
 ## Authorship and AI use
 
-The search programs, the Lean proofs and this text were produced by an AI agent (Claude Opus 5.6, in Claude Code)
+The search programs, the Lean proofs and this text were produced by an AI agent (Claude Opus 5.6, in Claude Code;
+the exponent-2 part by Claude Opus 5.5)
 at the request of Ryosuke Morita, who asked for the sequence to be extended, for the result
 to be formalized and for general rules to be sought, and who passed questions written by Claude to ChatGPT (OpenAI, GPT-6.3 Astra)
-and brought back its answers; three of them are used here.
+and brought back its answers; five of them are used here. One more answer, from Gemini (Google, model "Neon"),
+contributed to the exponent-2 proof, as described below.
 
 **Contributions of ChatGPT** (answers received on 1 January 2027 (UTC), as hand proofs; Claude checked them and wrote the Lean proofs):
 
@@ -187,6 +224,17 @@ and brought back its answers; three of them are used here.
 * `range_of_few`: statement and proof are ChatGPT's. Its use in `greedy_lower`, and the variant behind
   `greedy_lower_of_ratio`, are Claude's.
 * `greedy_progression`: statement and proof are ChatGPT's.
+* `complete_exponent_two` (answers received on 1 and 2 January 2027 (UTC), also from GPT-6.3 Astra):
+  the strategy is ChatGPT's: compactness over infinite realisations, a choice of regions that need many parts,
+  signed sub-sums that contain all large multiples of some `D` (Lemma 3), eventual periodicity (Lemma 4) and the final
+  contradiction. Its hand proof relied on Sárközy's theorem and gave `a(n) ≥ c n² / (log n)³` infinitely often; that
+  form is not proved in Lean. Claude showed that the weak progression theorem `weakAP_all` is enough (splitting
+  blocks by the 2-adic valuation), replaced a probabilistic step by counting, and wrote the Lean proofs.
+  ChatGPT then gave the elementary proof of `weakAP_all`. That proof builds on a partial proof by Gemini (model
+  "Neon"), valid only for sets of at least `N^g` elements with `g > 2/3`, which Claude summarised in the question:
+  the division by common factors, the choice between covering all residues and a common factor, and the pairing
+  inside boxes are already in Gemini's proof. The second pairing of differences (seed) and the reduction of the
+  difference according to the number of residue classes, which bring `g` down to `1/2`, are ChatGPT's.
 
 No human has checked the definitions, the proofs or the code.
 Correctness rests on the Lean kernel; see `formalization.yaml` for the structured disclosure.
@@ -195,6 +243,7 @@ A second AI agent (also Claude Opus 5.6) reviewed the statements, the text and t
 and a third (Claude Fable 5.2) then did a final review of the same kind, which found the link to Erdős's theorems.
 The four theorems added on 1 January 2027 (UTC) were then reviewed in the same way, first by Claude Opus 5.6 and then by
 Claude Fable 5.2. Neither found a mathematical error; their corrections to the text were applied.
+REVIEW-PENDING: the exponent-2 theorems added on 2 January 2027 (UTC).
 
 Submission to Palomar goes through <https://submit.palomar-registry.org/>.
 

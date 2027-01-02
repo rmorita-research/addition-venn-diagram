@@ -24,12 +24,15 @@ the `2 ^ n` regions of a Venn diagram. OEIS A402167 (Gordon Hamilton) is the gre
   project;
 * `greedy_superlinear`: `a(n) / n → ∞`;
 * `greedy_golden`: if `β < φ = 1.618…`, then `a(n) > n ^ β` for infinitely many `n`;
+* `greedy_exponent_two`: the same for every `β < 2`;
 * `greedy_all_n`: an explicit bound of order `n √(log n)` for every large `n`;
 * `greedy_lower`: a stronger one, of order `n log n / log log n`;
 * `greedy_upper`: `a(n) + 1 ≤ 2 * 1.81 ^ (n - 1)` in the OEIS index;
 * `greedy_progression`: a bound on the length of arithmetic progressions among the terms;
 * `greedy_lower_of_ratio`: a bound of order `n log n`, if consecutive terms grow by a bounded factor;
 * `all_n_of_poly`: a polynomial upper bound would give a stronger lower bound for every large `n`;
+* `complete_exponent_two`: every increasing sequence with complete prefixes has `a(n) > n ^ β`
+  for infinitely many `n`, for every `β < 2`;
 * `no_general_bound`: for every `w → ∞` there is an increasing sequence with complete prefixes and
   `a(n) ≤ n w(n)` for infinitely many `n`.
 
@@ -115,6 +118,18 @@ infinitely many `n`. -/
 theorem no_general_bound (w : ℕ → ℕ) (hw : Filter.Tendsto w Filter.atTop Filter.atTop) :
     ∃ a : ℕ → ℕ, StrictMono a ∧ (∀ n, Complete ((Finset.range (n + 1)).image a)) ∧
       ∃ᶠ n in Filter.atTop, a n ≤ n * w n := by
+  sorry
+
+/-- For every `β < 2`, every increasing sequence with complete prefixes exceeds `n ^ β` infinitely
+often. -/
+theorem complete_exponent_two {a : ℕ → ℕ} (hmono : StrictMono a)
+    (hcomp : ∀ n, Complete ((Finset.range (n + 1)).image a)) (β : ℝ) (hβ : β < 2) :
+    ∃ᶠ n : ℕ in Filter.atTop, (n : ℝ) ^ β < a n := by
+  sorry
+
+/-- For every `β < 2`, the sequence exceeds `n ^ β` infinitely often. -/
+theorem greedy_exponent_two {a : ℕ → ℕ} (ha : IsGreedy a) (β : ℝ) (hβ : β < 2) :
+    ∃ᶠ n : ℕ in Filter.atTop, (n : ℝ) ^ β < a n := by
   sorry
 
 end A402167

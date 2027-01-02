@@ -12,7 +12,9 @@
     "A402167.greedy_progression",
     "A402167.greedy_lower_of_ratio",
     "A402167.all_n_of_poly",
-    "A402167.no_general_bound"
+    "A402167.no_general_bound",
+    "A402167.complete_exponent_two",
+    "A402167.greedy_exponent_two"
   ],
   "definition_names": [],
   "permitted_axioms": [
