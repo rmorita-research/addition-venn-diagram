@@ -26,7 +26,8 @@ project:
     with the filling property and hence for A402167, that a(n) > n^b for infinitely many n
     whenever b < 2; the hand proof of this (a reduction to arithmetic progressions in subset
     sums, and an elementary proof of the weak progression theorem needed) is also due to ChatGPT,
-    the latter building on a partial proof by Gemini. No single
+    the latter building on a partial proof by Gemini; that a weak progression theorem
+    suffices was shown by Claude. No single
     function w tending to infinity gives a lower bound n w(n) valid for all large n for
     every increasing sequence with the same filling property. The first two growth theorems extend theorems of
     Erdos (1962) on sum-free sequences, with the same exponent, to all increasing sequences with
@@ -83,7 +84,8 @@ sources:
       Stronger bound, with exponent 2 up to logarithms, for sum-free sequences, and
       sum-free sequences of polynomial growth. complete_exponent_two extends exponent 2,
       in the weaker form n^b for every b < 2, to all sequences with the filling property. Their proof uses
-      Sarkozy's theorem; ours uses the weaker weakAP_all instead.
+      Sarkozy's theorem; ours uses the weaker weakAP_all instead. Lemma 3 of the exponent-2
+      proof is a signed form of their Theorem 2 and follows its proof (their Lemma 6 and Fact 5).
     author_endorsement: not-contacted
   - title: "Finite addition theorems, II"
     type: article
@@ -106,7 +108,8 @@ sources:
     relationship: background
     note: >-
       Sequences with at least n^(1/2+e) terms up to n have an infinite arithmetic progression
-      among their subset sums; close to the step on signed sub-sums in the exponent-2 proof.
+      among their subset sums; strengthened by Theorem 2 of Luczak and Schoen, of which Lemma 3
+      of the exponent-2 proof is a signed form.
     author_endorsement: not-contacted
   - title: "New analytical results in subset-sum problem"
     type: article
@@ -116,7 +119,19 @@ sources:
     location: "Discrete Mathematics 114 (1993), 205-217"
     relationship: background
     note: >-
-      Progressions in subset sums; with Sarkozy's papers, implies weakAP_all.
+      Progressions in subset sums, refined by Sarkozy and Lev.
+    author_endorsement: not-contacted
+  - title: "Blocks and progressions in subset sum sets"
+    type: article
+    authors:
+      - "Vsevolod F. Lev"
+    id: "https://doi.org/10.4064/aa106-2-3"
+    location: "Acta Arithmetica 106 (2003), 123-142, Theorem 2"
+    relationship: background
+    note: >-
+      Not read by us. According to its zbMATH review (Zbl 1027.11009), Theorem 2 gives a long
+      homogeneous progression of subset sums, which implies weakAP_all, and the paper improves
+      the constant of Luczak and Schoen.
     author_endorsement: not-contacted
   - title: "Finite and infinite arithmetic progressions in sumsets"
     type: article
@@ -161,7 +176,7 @@ automation:
         The human author asked for the sequence to be extended, for the
         result to be formalized and for general rules to be sought.
       cost:
-        wall_time: "about three hours of agent sessions for the first version, about half of it compute; not recorded for the theorems added on 1 January 2027"
+        wall_time: "about three hours of agent sessions for the first version, about half of it compute; not recorded for the theorems added on 1 and 2 January 2027"
         spend_usd: "subscription-based"
         hardware: "cloud container with 4 cores and 16 GB of memory"
       prompting_notes: >-
@@ -206,7 +221,8 @@ automation:
         Separate AI review of the statements, the build, the text and the related work,
         including independent computation of small cases. It found no mathematical error;
         its corrections to the text were applied. A first review covered the version of
-        31 December 2026, a second one the four theorems added on 1 January 2027.
+        31 December 2026, a second one the four theorems added on 1 January 2027, a third
+        one the exponent-2 theorems added on 2 January 2027.
     - method: agent
       models: ["Claude Fable 5.2"]
       framework: "Claude Code (cloud session)"
@@ -215,7 +231,8 @@ automation:
         no mathematical error, and found the link to Erdos's theorems on sum-free
         sequences; its corrections to the text were applied. A first review covered
         the version of 31 December 2026, a second one the four theorems added on
-        1 January 2027.
+        1 January 2027, a third one the exponent-2 theorems added on 2 January 2027, which
+        found that Lemma 3 is a signed form of Theorem 2 of Luczak and Schoen.
   spend_usd: "subscription-based"
   notes: >-
     No human has checked the definitions, the proofs or the code. Correctness rests on
@@ -228,7 +245,7 @@ fidelity:
     greater than all earlier terms.
 
 review:
-  status: "self-assessed by the AI agent that wrote it and by further AI reviews, two for each of the two versions (no human review); REVIEW-PENDING for the exponent-2 theorems added on 2 January 2027"
+  status: "self-assessed by the AI agent that wrote it and by further AI reviews, two for each of the three versions (no human review)"
   reviewers: []
   notes: >-
     The terms agree with the 14 terms in the OEIS entry. A second program checked the
@@ -277,11 +294,11 @@ alignment:
       lean: "A402167.all_n_of_poly"
       module: "Challenge"
       status: proved
-    - source: "this project, with hand proofs by ChatGPT: a(n) > n^b infinitely often for every b < 2, for every increasing sequence with the filling property"
+    - source: "this project, with hand proofs by ChatGPT (one building on a partial proof by Gemini): a(n) > n^b infinitely often for every b < 2, for every increasing sequence with the filling property"
       lean: "A402167.complete_exponent_two"
       module: "Challenge"
       status: proved
-    - source: "this project, with hand proofs by ChatGPT: a(n) > n^b infinitely often for every b < 2"
+    - source: "this project, with hand proofs by ChatGPT (one building on a partial proof by Gemini): a(n) > n^b infinitely often for every b < 2"
       lean: "A402167.greedy_exponent_two"
       module: "Challenge"
       status: proved

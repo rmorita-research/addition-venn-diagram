@@ -32,7 +32,7 @@ For example `a(4)` is not 4: no multiset has sub-sums 1 and 3 but neither 2 nor 
 | `A402167.greedy_progression` | an arithmetic progression with difference `h ≥ 1` among the terms (not necessarily consecutive ones) has at most `3 (2h-1)^(2h-2)` terms |
 | `A402167.greedy_lower_of_ratio` | *conditional:* if `a(i+1) ≤ R a(i)` for all `i`, then `r (n - 1) ≤ 6 a(n)` whenever `r ≥ 1` and `n - 1 ≥ 7 (R+1) (r+1)³ (R+1)^r`; so `a(n) ≥ c n log n` for every large `n`, with `c > 0` depending on `R` |
 | `A402167.all_n_of_poly` | if `a(n) ≤ n^C` for every large `n`, with `C ≥ 1`, then `a(n) > n^β` for every large `n` and every `β < 1 + 1/C` |
-| `A402167.complete_exponent_two` | the same for every increasing sequence with complete prefixes (defined below) |
+| `A402167.complete_exponent_two` | for every increasing sequence with complete prefixes (defined below): if `β < 2`, then `a(n) > n^β` for infinitely many `n` |
 | `A402167.no_general_bound` | for each `w(n) → ∞`, some increasing sequence with complete prefixes has `a(n) ≤ n w(n)` infinitely often |
 
 Call a finite set *complete* if all regions of its diagram can be filled. The first theorems on growth need
@@ -114,12 +114,20 @@ axioms are `propext`, `Classical.choice` and `Quot.sound`.
    progression with difference `h`, but none of the nearest `L` terms of it on either side. Among any `h` parts of size at most `L` some have a sum divisible by `h`, and
    adding or removing them would make another term. So there are at most `2h - 2` parts of size at most `L`, and `range_of_few`
    applies.
-7. **Exponent 2** (`complete_exponent_two`, in [`E2/`](A402167/E2) and [`W/`](A402167/W); the strategy and both
-   hand proofs are due to ChatGPT, see [Authorship](#authorship-and-ai-use)). If the terms grow like `n^c` with `c < 2` along a long range, then many terms lie in
-   short intervals, and an arithmetic-progression theorem for subset sums shows that suitable signed sub-sums
-   of the terms fill all large multiples of some `D`; this makes the set of fillable targets eventually periodic
-   and contradicts the growth. The progression theorem used is weak: if `E ⊆ [1, N]` has at least `N^g` elements,
-   `g > 1/2`, then the sub-sums of `E` contain `(k+j) d` for `j = 0, …, 4N`, with `d ≤ N^(1−g/2)` (`weakAP_all`).
+7. **Exponent 2** (`complete_exponent_two`, in [`E2/`](A402167/E2) and [`W/`](A402167/W); for who contributed what
+   see [Authorship](#authorship-and-ai-use)). Suppose `a(n) ≤ n^β` for every large `n`, with `β < 2`. Cut the terms
+   into blocks `a(2^k), …, a(2^(k+1) − 1)`. By counting, each late block has a subset `T_k` that no set with period at
+   most `k` cuts out of the block, and that can only be produced by multisets with more than `2^k / (8k + 12)`
+   distinct part values up to `a(2^(k+1))`. By compactness, one multiset, possibly infinite, fills the region formed
+   by all the `T_k` in the diagram of the whole sequence. Its distinct part values `p₁ < p₂ < …` satisfy `p_n ≤ n^c`
+   for some `c < 2`. An arithmetic-progression theorem for subset sums then shows that the signed sub-sums of the part
+   values, for every choice of signs with finitely many minus signs, contain all large multiples of some `D`
+   (Lemma 3, a signed form of Theorem 2 of Łuczak and Schoen). Starting from any sum of the multiset, one may remove
+   parts that it uses and add parts that it does not use; so the set of sums of the multiset is eventually periodic
+   (Lemma 4). This contradicts the choice of `T_k` for large `k`.
+   The progression theorem used is weak: for `1/2 < g < 1` and every large `N`, if `E ⊆ [1, N]` has at least `N^g`
+   elements, then the sub-sums of `E` contain `(k+j) d` for `j = 0, …, 4N`, with `1 ≤ d ≤ N^(1−g/2)` (`weakAP_lt`;
+   `weakAP_all` covers every `g > 1/2`, with `d ≤ N^(1−η)` for some `η > 0`).
    Its proof is elementary (pairing close elements, doubling the length in boxes, a reserve that fills all residues,
    and a short representation in a cyclic group); it replaces a theorem of Sárközy that the first hand proof used.
    The files in `E2/` also contain a version with Sárközy's theorem as an explicit hypothesis (`Sarkozy`,
@@ -180,21 +188,34 @@ in full.
   and constructed sum-free sequences with `A(n) ≥ n^(1/2) (log n)^(−1/2−ε)` for every large `n`. In terms of the
   `n`-th term their bound gives `a(n) ≥ c n² / log n` infinitely often, which is stronger than `complete_exponent_two`
   for sum-free sequences; `complete_exponent_two` extends exponent 2, in the weaker form `n^β` for every `β < 2`,
-  to all sequences with complete prefixes, including A402167. Their Theorem 3 is this bound;
-  its proof uses Sárközy's theorem below, ours does not. J. Folkman, *On the representation of integers as sums of
-  distinct terms from a fixed sequence* ([1966](https://doi.org/10.4153/CJM-1966-065-2)), showed that a sequence
-  with at least `n^(1/2+ε)` terms up to `n` has an infinite arithmetic progression among its subset sums; this is close
-  to the step on signed sub-sums in the exponent-2 proof. The construction
+  to all sequences with complete prefixes, including A402167. Their Theorem 3 is this bound. It follows in a few lines from their
+  Theorem 2: if `A(n) > 402 √(n log n)` for every large `n`, then all multiples of some `d₀` are subset sums of `A`.
+  Theorem 2 strengthens a theorem of J. Folkman, *On the representation of integers as sums of distinct terms from a
+  fixed sequence* ([1966](https://doi.org/10.4153/CJM-1966-065-2)): if `A(n) ≥ n^(1/2+ε)` for every large `n`, the
+  subset sums contain an infinite arithmetic progression. Lemma 3 of the exponent-2 proof is a signed form of their
+  Theorem 2, and its proof follows theirs: the set is split into two halves, long progressions are built from one half
+  block by block (their Lemma 6 and Fact 5), and the other half extends them (they quote a fact from Folkman; here a
+  pigeonhole argument is used). Their proof uses Sárközy's theorem below; ours uses the weaker `weakAP_all`. What the
+  exponent-2 proof adds for sequences with complete prefixes is the passage from the sequence to the parts of one
+  multiset (compactness and a choice of region), the signs, and the periodicity argument. Their construction of
+  sum-free sequences
   shows that sequences with complete prefixes and polynomial growth exist, so the hypothesis of
-  `all_n_of_poly` can hold.
-* **Arithmetic progressions in subset sums.** G. A. Freiman, *New analytical results in subset-sum problem*
-  ([1993](https://doi.org/10.1016/0012-365X(93)90367-3)), and A. Sárközy, *Finite addition theorems* I
-  ([1989](https://doi.org/10.1016/0022-314X(89)90102-9)) and II ([1994](https://doi.org/10.1006/jnth.1994.1062)),
-  proved that a set of about `√(N log N)` integers in `[1, N]` has a long homogeneous progression among its subset sums;
+  `all_n_of_poly` can hold; by `complete_exponent_two` it can hold only with `C ≥ 2`, and then the exponent in its
+  conclusion is below 3/2.
+* **Arithmetic progressions in subset sums.** A. Sárközy, *Finite addition theorems* II
+  ([1994](https://doi.org/10.1006/jnth.1994.1062)), proved that a set of about `√(N log N)` integers in `[1, N]` has a
+  long homogeneous progression among its subset sums (Łuczak and Schoen quote it together with part I,
+  [1989](https://doi.org/10.1016/0022-314X(89)90102-9), as their Theorem 4); see also G. A. Freiman, *New analytical
+  results in subset-sum problem* ([1993](https://doi.org/10.1016/0012-365X(93)90367-3)). V. F. Lev, *Blocks and
+  progressions in subset sum sets* ([2003](https://doi.org/10.4064/aa106-2-3)), refined these results; we have not
+  read this paper, but according to its zbMATH review (Zbl 1027.11009) its Theorem 2 gives, for `A ⊆ [1, l]` with
+  `n = |A| > 10 √(l log n)`, a homogeneous progression `yd, (y+1)d, …, zd` of subset sums with `d < 6l/n` and
+  `z − y > n²/20`, and it improves the constant 402 of Łuczak and Schoen to 5.
   E. Szemerédi and V. Vu, *Finite and infinite arithmetic progressions in sumsets*
   ([2006](https://doi.org/10.4007/annals.2006.163.1)), proved sharper results. The progression theorem `weakAP_all`
-  proved here follows from the theorems of Freiman and Sárközy and is not new; what may be new is its short elementary
-  proof and the formalization. We found no earlier elementary proof of it.
+  proved here is much weaker and is not new: it follows from Sárközy's theorem in the form quoted by Łuczak and Schoen,
+  and from Lev's Theorem 2 as stated in the review. The proof here is short and self-contained; we do not claim that
+  its method is new, and we have not compared it with the earlier proofs. We found no earlier formalization.
 * Sets of integers represented by the subset sums of a partition: P. Erdős, J.-L. Nicolas and A. Sárközy, *On the
   number of partitions of n without a given subsum* I ([1989](https://doi.org/10.1016/0012-365X(89)90086-1))
   and II ([1990](https://doi.org/10.1007/978-1-4612-3464-7_14)); M. Deléglise, P. Erdős and J.-L. Nicolas, *Sur les
@@ -235,6 +256,8 @@ contributed to the exponent-2 proof, as described below.
   the division by common factors, the choice between covering all residues and a common factor, and the pairing
   inside boxes are already in Gemini's proof. The second pairing of differences (seed) and the reduction of the
   difference according to the number of residue classes, which bring `g` down to `1/2`, are ChatGPT's.
+  Lemma 3 and its proof adapt Theorem 2 of Łuczak and Schoen to signed sums; ChatGPT's answer cited that paper only
+  for Sárközy's theorem.
 
 No human has checked the definitions, the proofs or the code.
 Correctness rests on the Lean kernel; see `formalization.yaml` for the structured disclosure.
@@ -243,7 +266,9 @@ A second AI agent (also Claude Opus 5.6) reviewed the statements, the text and t
 and a third (Claude Fable 5.2) then did a final review of the same kind, which found the link to Erdős's theorems.
 The four theorems added on 1 January 2027 (UTC) were then reviewed in the same way, first by Claude Opus 5.6 and then by
 Claude Fable 5.2. Neither found a mathematical error; their corrections to the text were applied.
-REVIEW-PENDING: the exponent-2 theorems added on 2 January 2027 (UTC).
+The exponent-2 theorems added on 2 January 2027 (UTC) were reviewed in the same way, first by Claude Opus 5.6 and
+then by Claude Fable 5.2. Neither found a mathematical error; their corrections to the text were applied. The second
+review found that Lemma 3 is a signed form of Theorem 2 of Łuczak and Schoen.
 
 Submission to Palomar goes through <https://submit.palomar-registry.org/>.
 
