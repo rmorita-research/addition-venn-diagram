@@ -168,8 +168,8 @@ We found no earlier computation of the new terms, and no earlier proof of the gr
 or for sequences with complete prefixes. Close results for sum-free sequences are older; see the first item below. (Search
 on 31 December 2026: OEIS, SeqFan, Palomar, Hexagon, arXiv, zbMATH, Crossref, GitHub,
 the literature on sum-free sequences and the web. For the four theorems added on 1 January 2027 we searched
-OEIS, GitHub, zbMATH, Crossref and the web again, and found no earlier proof; likewise on 2 January 2027 for
-exponent 2 for sequences with complete prefixes.) That search cannot rule one out. A program for the sequence by Sean A. Irvine exists in the joeis project; we found no
+OEIS, GitHub, zbMATH, Crossref and the web again, and found no earlier proof; likewise on 2 January 2027 (twice, the second time
+also the Erdős problems site and its forum) for exponent 2 for sequences with complete prefixes.) That search cannot rule one out. A program for the sequence by Sean A. Irvine exists in the joeis project; we found no
 values published from it. We have not read the works below
 in full.
 
@@ -187,7 +187,11 @@ in full.
   ([2000](https://doi.org/10.4064/aa-95-3-225-229)), proved `A(n) ≤ 403 √(n log n)` for infinitely many `n`,
   and constructed sum-free sequences with `A(n) ≥ n^(1/2) (log n)^(−1/2−ε)` for every large `n`. In terms of the
   `n`-th term their bound gives `a(n) ≥ c n² / log n` infinitely often, which is stronger than `complete_exponent_two`
-  for sum-free sequences; `complete_exponent_two` extends exponent 2, in the weaker form `n^β` for every `β < 2`,
+  for sum-free sequences. S. Korsky noted on the Erdős problems forum
+  ([problem 876](https://www.erdosproblems.com/876), comment of 23 June 2026, credited there to GPT-5.5) that
+  results of D. Conlon, J. Fox and H. T. Pham, *Subset sums, completeness and colorings*
+  ([arXiv:2104.14766](https://arxiv.org/abs/2104.14766)), remove the logarithm: `A(x) ≤ C √x` for infinitely many `x`;
+  we have not checked this. `complete_exponent_two` extends exponent 2, in the weaker form `n^β` for every `β < 2`,
   to all sequences with complete prefixes, including A402167. Their Theorem 3 is this bound. It follows in a few lines from their
   Theorem 2: if `A(n) > 402 √(n log n)` for every large `n`, then all multiples of some `d₀` are subset sums of `A`.
   Theorem 2 strengthens a theorem of J. Folkman, *On the representation of integers as sums of distinct terms from a
